@@ -38,6 +38,9 @@ let nodeRowLogged= null;
 let testLoadValue = 0;
 let testLoadVector = new p5.Vector(0,0)
 
+
+let countLogged = 0; //** Used in result to move Stringer moduleLines
+
 //**Matrix
 let matrix_x = [];
 let matrixSolve; //**Object
@@ -1098,6 +1101,9 @@ function mouseReleased() {
   logGridNode = false;
   logGridOriginMove = false;
   logStringerInsertPoint = false;
+
+   //** Result - StringerModule Lines in result
+  countLogged = 0;
 
   //*Log node
  nodeColLogged = null;

@@ -3052,7 +3052,7 @@ class Result {
 
   //** 27
   OverlapInsertPointStringer(pos) {
-    let countLogged = 0;
+    //let countLogged = 0;
 
     for (let i = 0; i < this.insertPointStringerHor.length; i++) {
       let distToStringerHor = dist(
@@ -3095,7 +3095,7 @@ class Result {
 
   //** 28
   OverlapInsertPointStringerVertical(pos) {
-    let countLogged = 0;
+    //let countLogged = 0;
 
     for (let i = 0; i < this.insertPointStringerVer.length; i++) {
       let distToStringerVer = dist(
