@@ -16,7 +16,6 @@ class Element {
 
     this.startNode = node_Start;
     this.endNode = node_End;
-    
 
     //**ElementPos
     this.startPos = new p5.Vector(this.startNode.pos.x, this.startNode.pos.y);
@@ -24,7 +23,6 @@ class Element {
 
     //**ElemenetNodes Id so that position in stiffnessMatrix_Global
     //**determined in class calculation method unknowns().
-
 
     //**ElementPosDef
     this.startPosDef = new p5.Vector(0, 0);
@@ -53,9 +51,7 @@ class Element {
     this.stiffnessMatrix_Local = [];
     this.matrixSize = 4;
 
-    //** Scale used in calculation.ResultDefLoad();
-    this.scaleGeo = 1;
-
+ 
     //** Default
     this.stiffnessMatrix_Local = [
       [0, 0, 0, 0],
@@ -63,12 +59,59 @@ class Element {
       [0, 0, 0, 0],
       [0, 0, 0, 0],
     ];
+
+    //** used to display buttonRollor in table
+    this.graphPosNoScaleTable_Element = new p5.Vector(0, 0);
+
+    //** Object
+    this.buttonRollor_E = new ButtonRollor(
+      0, //** pos1x - textPro BR
+      0, //** pos1y - textPro BR
+      0, //** pos2x - "=" BR
+      0, //** pos3x - ciffers BL
+      0, //** pos4x - unit BR
+      3, //** prefix
+      2, //** sufix =
+      20, //** buttonWidth =
+      40, //** buttonHeight =
+      30, //** letterSize =
+      "", //** textPro =
+      "", //** textMid =
+      "", //** textPre =
+      10, //** startValue =
+      0.1, //** minValue =
+      999 //** maxValue =
+    );
+
+    //** used to display buttonRollor in table
+    this.graphPosNoScaleTable_Element_A = new p5.Vector(0, 0);
+
+    //** Object
+    this.buttonRollor_A = new ButtonRollor(
+      0, //** pos1x - textPro BR
+      0, //** pos1y - textPro BR
+      0, //** pos2x - "=" BR
+      0, //** pos3x - ciffers BL
+      0, //** pos4x - unit BR
+      3, //** prefix
+      2, //** sufix =
+      20, //** buttonWidth =
+      40, //** buttonHeight =
+      30, //** letterSize =
+      "", //** textPro =
+      "", //** textMid =
+      "", //** textPre =
+      1, //** startValue =
+      0.01, //** minValue =
+      999 //** maxValue =
+    );
   }
 
   DataUpdate() {
     //** Update Pos
     //this.startPos = p5.Vector(this.startNode.pos.x, this.startNode.pos.y);
     //this.endPos = p5.Vector(this.endNode.pos.x, this.endNode.pos.y);
+
     this.startPos = this.startNode.pos;
     this.endPos = this.endNode.pos;
 
@@ -78,11 +121,12 @@ class Element {
       this.startNode.pos
     );
     this.elementVectorUnit = this.elementVector.copy().normalize();
-    this.elementLength = this.elementVector.mag() * (this.scaleGeo * 10); //**100pix = 1000mm = 1m
+    this.elementLength = this.elementVector.mag() * (scaleGeo*10 /100); //**100pix = 1000mm = 1m
     this.EA = this.E * this.A;
     this.springStiffness = this.EA / this.elementLength;
 
     this.alfa = this.elementVector.heading();
+    this.alfa_Degrees = (this.alfa * 180) / PI;
     this.cos = cos(this.alfa);
     this.sin = sin(this.alfa);
 
@@ -90,12 +134,21 @@ class Element {
       this.startPos,
       p5.Vector.mult(
         this.elementVectorUnit,
-        (0.5 * this.elementLength) / (this.scaleGeo * 10)
+        (0.5 * this.elementLength) / (scaleGeo*10 /100)
       )
     );
 
+    //** if out of table //**Set to false otherwise sometimes stuck in trueMode
+    if (!tables.inElementTable) {
+      this.buttonRollor_E.overlapCiffer = false;
+      this.buttonRollor_A.overlapCiffer = false;
+    }
+
     //** Make Local StiffnessMatrix
     this.StiffnessMatrixLocal();
+
+    //** ElementForce
+    this.N;
 
     this.stepChange = 5;
   }
@@ -103,7 +156,7 @@ class Element {
     push();
     strokeWeight(4);
     stroke(100);
-    
+
     line(this.startPos.x, this.startPos.y, this.endPos.x, this.endPos.y);
     strokeWeight(2);
     circle(this.startPos.x, this.startPos.y, this.fixPointsDiameter);
@@ -111,62 +164,72 @@ class Element {
     pop();
   }
   DisplayElementDef() {
+
+        if (button_Def.state == -1) return;
+    let scaleDef = 10/buttonRollor_scaleDef.ReadValue();
     push();
     strokeWeight(2);
 
+    
+
     stroke(100);
-    let x_start = this.startPos.x + this.startNode.posDef.x;
-    let y_start = this.startPos.y + this.startNode.posDef.y;
-    let x_end = this.endPos.x + this.endNode.posDef.x;
-    let y_end = this.endPos.y + this.endNode.posDef.y;
-   line(x_start, y_start, x_end, y_end);
+    let x_start = this.startPos.x + scaleDef *this.startNode.posDef.x;
+    let y_start = this.startPos.y + scaleDef *this.startNode.posDef.y;
+    let x_end = this.endPos.x + scaleDef *this.endNode.posDef.x;
+    let y_end = this.endPos.y + scaleDef *this.endNode.posDef.y;
+    line(x_start, y_start, x_end, y_end);
     circle(x_start, y_start, 4);
-  circle(x_end, y_end, 4);
+    circle(x_end, y_end, 4);
     pop();
   }
 
-  OverlapElement(pos){
-        //** Called fron changeSystem.DeleteElement
+  DisplayStiffness_EA(EA_max){
+        push();
+    strokeWeight(this.EA/EA_max*30);
 
-  
-      let distToElementCenter = dist(
-        pos.x,
-        pos.y,
-        this.centerPos.x,
-        this.centerPos.y
-      );
-      if (distToElementCenter < 20) {
-        //console.log("element " + this.id )
+    stroke(100,100,100,100);
 
-        
-          return this.id;
-           
-       
-      } 
-   
+    line(this.startPos.x, this.startPos.y, this.endPos.x, this.endPos.y);
+
+    pop();
   }
 
-    //** called from this.OverlapNodeSupportFixpoint(pos) 
-  HighLigthElement(){
+  OverlapElement(pos) {
+    //** Called fron changeSystem.DeleteElement
+
+    let distToElementCenter = dist(
+      pos.x,
+      pos.y,
+      this.centerPos.x,
+      this.centerPos.y
+    );
+    if (distToElementCenter < 20) {
+      //console.log("element " + this.id )
+
+      return this.id;
+    }
+  }
+
+  //** called from this.OverlapNodeSupportFixpoint(pos)
+  HighLigthElement() {
     push();
     noStroke();
-    fill(255,0,0,100);
+    fill(255, 0, 0, 100);
     //if(mouseIsPressed) fill(0,255,0,100);
-    circle(this.centerPos.x,this.centerPos.y,25);
-    
-    
+    circle(this.centerPos.x, this.centerPos.y, 25);
+
     pop();
   }
 
   DisplayElementID() {
     push();
     textAlign(CENTER, CENTER);
-    stroke(0,0,0,100);//noStroke();
-    fill(255, 255, 255,150);
+    stroke(0, 0, 0, 100); //noStroke();
+    fill(255, 255, 255, 150);
     circle(this.centerPos.x, this.centerPos.y, 25);
     fill(0);
     textSize(20);
-    text(this.id, this.centerPos.x, this.centerPos.y+1);
+    text(this.id, this.centerPos.x, this.centerPos.y + 1);
     pop();
   }
   StiffnessMatrixLocal() {
@@ -218,6 +281,4 @@ class Element {
       [this.z22_21, this.z22_22],
     ];
   }
-
-
 }

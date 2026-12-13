@@ -2,7 +2,7 @@ class Support {
   //** Pass by ref - Objects and arrays
   //** Pass by value - primitives as int, float, boolean... (NOT objects and arrays)
 
-  constructor(nodePos, angle,nodeID) {
+  constructor(nodePos, angle, nodeID) {
     this.nodeID = nodeID;
 
     this.posSupport = new p5.Vector(nodePos.x, nodePos.y);
@@ -26,46 +26,46 @@ class Support {
     this.distParticleToSupportLine = new p5.Vector(0, 0);
     this.dotProduct = 0; //** To determine if tension or compression => see DistToSupport(particle)
 
-    this.C = 1 * 10000; //** this.C = 1 * 1.000 => 1.000N/mm
+    this.C = buttonRollor_C.ReadValue() * 1000; //** this.C = 1 * 1.000 => 1.000N/mm
     this.C_angle = angle; //0; //this.supportLine.angleBetween(new p5.Vector(100, 0));
+    this.R = 0;
+    this.Rx = 0;
+    this.Ry = 0;
 
     //this.C_angleStep = 5;
     this.degreeStepSize = 5;
 
- 
     this.fixPointSupport = new p5.Vector(0, 0);
-    this.fixPointSupport.x =
-      this.posSupport.x + cos(this.C_angle) * 75;
-    this.fixPointSupport.y =
-      this.posSupport.y - sin(this.C_angle) * 75;
-      
+    this.fixPointSupport.x = this.posSupport.x + cos(this.C_angle) * 75;
+    this.fixPointSupport.y = this.posSupport.y - sin(this.C_angle) * 75;
 
     //this.fixPointSupport = new SupportFixPoint(particle, this.C_angle); //** Pass by Reference
 
     //this.supportForce = new p5.Vector(0, 0);
     //this.id = this.node.id;
 
-    /*
+    //** used to display buttonRollor in table
+    this.graphPosNoScaleTable_C = new p5.Vector(0, 0);
+
     //** Object
-    this.buttonRollor_support = new ButtonRollor(
+    this.buttonRollor_C = new ButtonRollor(
       0, //** pos1x - textPro BR
       0, //** pos1y - textPro BR
       0, //** pos2x - "=" BR
       0, //** pos3x - ciffers BL
       0, //** pos4x - unit BR
       3, //** prefix
-      3, //** sufix =
+      2, //** sufix =
       20, //** buttonWidth =
       40, //** buttonHeight =
       30, //** letterSize =
       "", //** textPro =
       "", //** textMid =
       "", //** textPre =
-      1, //** startValue =
-      0.001, //** minValue =
-      100 //** maxValue =
+      10, //** startValue =
+      0.1, //** minValue =
+      900 //** maxValue =
     );
-    */
   }
 
   Update(nodePos) {
@@ -74,12 +74,16 @@ class Support {
     //************************
     //** Update FixPoint *****
     //************************
-    this.fixPointSupport.x =
-      this.posSupport.x + cos(this.C_angle) * 75;
-    this.fixPointSupport.y =
-      this.posSupport.y + sin(this.C_angle) * 75;
+    this.fixPointSupport.x = this.posSupport.x + cos(this.C_angle) * 75;
+    this.fixPointSupport.y = this.posSupport.y + sin(this.C_angle) * 75;
 
-    //console.log(this.C_angle)
+    this.Rx = -this.R * cos(this.C_angle); //** + Right
+    this.Ry = this.R * sin(this.C_angle); //** + up
+
+    //** if out of table //**Set to false otherwise sometimes stuck in trueMode
+    if (!tables.inSupportTable) {
+      this.buttonRollor_C.overlapCiffer = false;
+    }
 
     /*
     //************************
@@ -135,10 +139,54 @@ class Support {
     //** To show point on supportLine (not nessesary)
     //this.springDef = this.DistToSupport();
   }
+  Display() {
+    push();
+    //** FixPointSupport
+
+    //**Fjeder
+    translate(this.posSupport.x, this.posSupport.y);
+    rotate(this.C_angle);
+
+    //** Support **
+    fill(255);
+    stroke(0);
+    strokeWeight(2);
+
+    triangle(30, 0, 45, -15, 45, 15);
+    line(10, 0, 0, 0);
+    line(10, 0, 12.5, 10);
+    line(12.5, 10, 17.5, -10);
+    line(17.5, -10, 20, 0);
+    line(20, 0, 30, 0);
+    fill(0);
+    circle(0, 0, 4);
+    circle(30, 0, 4);
+
+    //** wheels
+    circle(48, -7, 6);
+    circle(48, 7, 6);
+
+    //** ground
+    line(52, -16, 52, 16);
+
+    pop();
+  }
+  DisplayFixpoint() {
+    push();
+    stroke(0);
+    circle(this.fixPointSupport.x, this.fixPointSupport.y, 15);
+
+    //** Delete Highrligth RED
+    if (button_Support_Delete.state == 1) {
+      fill(255, 0, 0, 100);
+      noStroke();
+      circle(this.fixPointSupport.x, this.fixPointSupport.y, 25);
+    }
+    pop();
+  }
 
   //** called from changeSystem
   AdjustSupport(pos, nodeSupport) {
-    
     //*************************
     //** Overlap fixpoint ***** START
     //*************************
@@ -146,7 +194,7 @@ class Support {
     if (mouseIsPressed) {
       let angleToMouse = new p5.Vector.sub(pos, nodeSupport.pos);
 
-   // console.log("AdjustSupport - AngleToMouse " + angleToMouse);
+      // console.log("AdjustSupport - AngleToMouse " + angleToMouse);
       //*************************
       //** Move angle in steps **
       //*************************
@@ -159,9 +207,11 @@ class Support {
         -round(degrees(angleToMouse.heading()) / this.degreeStepSize) *
         this.degreeStepSize;
 */
-           this.C_angleStep =radians(round(degrees(angleToMouse.heading()) / this.degreeStepSize) *
-        this.degreeStepSize);
-     
+      this.C_angleStep = radians(
+        round(degrees(angleToMouse.heading()) / this.degreeStepSize) *
+          this.degreeStepSize
+      );
+
       //console.log("********** Support Line 160 ************** " + this.C_angleStep);
       /*
       if (
@@ -169,10 +219,10 @@ class Support {
         degrees(angleToMouse.heading()) < -177.5
       )*/
       //this.C_angle = -(angleToMouse.heading()-PI/2);
-   //this.C_angle = -((angleToMouse.heading()-0*PI/2));
-      this.C_angle = this.C_angleStep
+      //this.C_angle = -((angleToMouse.heading()-0*PI/2));
+      this.C_angle = this.C_angleStep;
 
-// console.log("support line 169 " + this.C_angle)
+      // console.log("support line 169 " + this.C_angle)
       //console.log(angleToMouse.heading())
       /*
       //** Green ligth
@@ -192,178 +242,85 @@ class Support {
     //*************************
   }
 
-  DisplayFixpoint() {
-    push();
-    stroke(0);
-    circle(this.fixPointSupport.x, this.fixPointSupport.y, 15);
-
-    //** Delete Highrligth RED
-    if (button_Support_Delete.state == 1) {
-      fill(255, 0, 0, 100);
-      noStroke();
-      circle(this.fixPointSupport.x, this.fixPointSupport.y, 25);
-    }
-    pop();
-  }
-
-  Display() {
-    push();
-    //** FixPointSupport
-    //this.fixPointSupport.DisplayFixPoint();
-    //this.DisplaySupportLine();
-
-    /*
-    line(
-      this.posSupport.x,
-      this.posSupport.y,
-      this.fixPointSupport.posFixPoint.x,
-      this.fixPointSupport.posFixPoint.y
-    );
-    */
-
-    //circle(this.fixPointSupport.x, this.fixPointSupport.y, 15);
-
-    //**Fjeder
-    translate(this.posSupport.x, this.posSupport.y);
-    rotate(this.C_angle);
-    
-    //** Support **
-    fill(255);
-    stroke(0);
-    strokeWeight(2);
-
-    triangle(30, 0, 45, -15, 45, 15);
-    line(10, 0, 0, 0);
-    line(10, 0, 12.5,10);
-    line(12.5, 10, 17.5, -10);
-    line(17.5, -10, 20, 0);
-    line(20, 0, 30, 0);
-    fill(0);
-    circle(0, 0, 4);
-    circle(30, 0, 4);
-
-    //** wheels
-    circle(48, -7, 6);
-    circle(48, 7, 6);
-
-    //** ground
-    line(52, -16, 52, 16);
-
-    
-
-    /* Vertical support when alfa = 0
-    triangle(0, 30, 0 - 15, 0 + 45, 0 + 15, 0 + 45);
-
-    line(0, 0, 0, 10);
-    line(0, 10, -10, 12.5);
-    line(-10, 12.5, 10, 17.5);
-    line(10, 17.5, 0, 20);
-    line(0, 30, 0, 20);
-    fill(0);
-    circle(0, 0, 4);
-    circle(0, 30, 4);
-
-    //** wheels
-    circle(-7, 48, 6);
-    circle(7, 48, 6);
-
-    //** ground
-    line(-16, 52, 16, 52);
-*/
-
-    pop();
-  }
-
-
   //** ChatGPT
-DisplayReaction() {
-  let ux = matrixSolve.matrix_x[2 * this.nodeID];
-  let uy = matrixSolve.matrix_x[2 * this.nodeID + 1];
-
-  this.R = this.C * (ux * cos(this.C_angle) + uy * sin(this.C_angle)) / 1000;
-  if(this.R == 0) return;
-  if(abs(this.R) <0.01) return;
-
-  push();
-  translate(this.fixPointSupport.x, this.fixPointSupport.y);
-  rotate(this.C_angle);
-
-  let L = abs(this.R);
-  let a = 10;
-  let s = this.R >= 0 ? 1 : -1;
-
-  stroke(this.R <= 0 ? "blue" : "red");
-  fill(this.R <= 0 ? "blue" : "red");
-  strokeWeight(4);
-
-  //** Arrow shaft always extends away from fixpoint
-  line(0, 0, L, 0);
-
-  //** Arrowhead changes position
-  let x = this.R >= 0 ? 0 : L;
-
-  triangle(
-    x, 0,
-    x + s * a, -a / 2,
-    x + s * a, a / 2
-  );
-
-//** Reaction value at arrow end farthest from fixpoint
-push();
-translate(L, 0);
-rotate(-this.C_angle);
-noStroke();
-textSize(20);
-textAlign(CENTER,CENTER);
-  let factor = 1
-  if(this.C_angle < 0) factor = -1
-text(abs(nf(round(this.R,1), 0, 1)) + " kN", 0, 20*factor);
-pop();
-
-  pop();
-}
-
-
-  /*
   DisplayReaction() {
-  let ux = matrixSolve.matrix_x[2 * this.nodeID];
-  let uy = matrixSolve.matrix_x[2 * this.nodeID + 1];
+    let ux = matrixSolve.matrix_x[2 * this.nodeID];
+    let uy = matrixSolve.matrix_x[2 * this.nodeID + 1];
 
-  //** Reaction in local support direction
-  this.R = this.C * (ux * cos(this.C_angle) - uy * sin(this.C_angle)) / 1000;
+    this.R =
+      (this.C * (ux * cos(this.C_angle) + uy * sin(this.C_angle))) / 1000;
 
-  //** Display reaction
-  push();
-  translate(this.fixPointSupport.x, this.fixPointSupport.y);
-  rotate(this.C_angle);
+    //console.log("support line 253 - nodeID: " + this.nodeID + " ux: " + ux + " uy: " + uy)
+    //if (this.R == 0) return;
+    if (abs(this.R) < 0.001) this.R = 0;//return;
 
-  strokeWeight(4);
-  line(0, 0, -this.R, 0);
-
-  pop();
-}
-*/
-/*
-  DisplayReaction(){
-    console.log("support line 278")
-    //** calc Reaction Value
-    let ux = matrixSolve.matrix_x[2*this.nodeID];
-    let uy = matrixSolve.matrix_x[2*this.nodeID +1]
-    console.log("Node " + this.nodeID + " supportAngle " + cos(this.C_angle))
-    this.R = -this.C * (-ux*cos(this.C_angle) + uy*sin(this.C_angle) )/1000
-    console.log(this.R )
-
-    //** DisplayReaction
     push();
-    translate(this.fixPointSupport.x,this.fixPointSupport.y)
+    translate(this.fixPointSupport.x, this.fixPointSupport.y);
     rotate(this.C_angle);
-    strokeWeight(4);
-    let Rx = -this.C * (-ux*cos(this.C_angle) +0* uy*sin(this.C_angle) )/1000
-    let Ry = -this.C * (-ux*sin(this.C_angle)*0 + uy*cos(this.C_angle) )/1000
-    line(0,0,Rx,Ry)
-    pop();
-    
-  }
-  */
 
+    let L = abs(this.R)*2;
+    let a = 10;
+    let s = this.R >= 0 ? 1 : -1;
+
+    stroke(this.R <= 0 ? "blue" : "red");
+    fill(this.R <= 0 ? "blue" : "red");
+
+    if(this.R==0){
+          stroke("black");
+    fill("black");
+    }
+    
+    strokeWeight(4);
+
+    //** Arrow shaft always extends away from fixpoint
+    line(0, 0, L, 0);
+
+    //** Arrowhead changes position
+    let x = this.R >= 0 ? 0 : L;
+
+    triangle(x, 0, x + s * a, -a / 2, x + s * a, a / 2);
+
+    //** Reaction value at arrow end farthest from fixpoint
+    push();
+    translate(L, 0);
+    rotate(-this.C_angle);
+    noStroke();
+    textSize(20);
+    textAlign(CENTER, CENTER);
+    let factor = 1;
+    if (this.C_angle < 0) factor = -1;
+
+    
+    if (this.R < 0) text(nf(round(-this.R, 2), 0, 2) + " kN", 0, 20 * factor);
+    else text(nf(round(this.R, 2), 0, 2) + " kN", 0, 20 * factor);
+    pop();
+
+    pop();
+  }
+
+  //** Used in strutAndTie class
+  GetSupportElement() {
+    if (abs(this.R) < 0.01) return null;
+
+    let node = nodeSystem.nodeArray[this.nodeID];
+    let L = 200;
+
+    //** Test if Tie => direction controlled in strutAndTie
+    let tie = this.R <= 0;
+
+    let endPos = new p5.Vector(
+      node.pos.x + cos(this.C_angle) * L,
+      node.pos.y + sin(this.C_angle) * L
+    );
+
+    return {
+      id: "S" + this.nodeID,
+     // id: this.nodeID,
+      startPos: node.pos.copy(),
+      endPos: endPos,
+      N: -this.R * 1000,
+      isSupport: true,
+      isTie: tie,
+    };
+  }
 }

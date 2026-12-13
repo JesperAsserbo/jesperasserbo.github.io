@@ -66,8 +66,10 @@ class Matrix {
        // console.log("matrixSolve line 66 - matrix_x length " + rows)
 
     //console.log("DisplayMatrix START, size =", rows);
+    // noprotect
     for (let row = 0; row < rows; row++) {
       //console.log("Display A row =", row);
+      // noprotect
       for (let col = 0; col < cols; col++) {
         let value = matrix[row][col];
         // console.log(matrix[row][col])
@@ -98,6 +100,7 @@ class Matrix {
     //**Lines
     stroke(0);
     strokeWeight(2);
+    // noprotect
     for (let i = 0; i < 2; i++) {
       line(
         i * cols * 100 + this.insertPoint.x - 100,
@@ -110,12 +113,54 @@ class Matrix {
     pop();
   }
 
+  BuildLoadMatrix(){
+    this.size = 2 * nodeSystem.nodeArray.length;
+    this.matrix_Temp_B = this.ZeroMatrix(this.size, 1);
+
+        //** Loads
+    // noprotect
+    for (let i = 0; i < nodeSystem.nodeArray.length; i++) {
+      let loads = nodeSystem.nodeArray[i].nodeLoadArray.length;
+
+      if (loads == 0) {
+      } else if (loads == 1) {
+        let angle = nodeSystem.nodeArray[i].nodeLoadArray[0].load_angle;
+        let P = nodeSystem.nodeArray[i].nodeLoadArray[0].load;
+
+        let c = cos(angle);
+        let s = sin(angle);
+
+        this.matrix_Temp_B[2 * i][0] -= P * c;
+        this.matrix_Temp_B[2 * i + 1][0] += P * s;
+     
+      } else if (loads == 2) {
+        // noprotect
+        for (let j = 0; j < 2; j++) {
+          let angle = nodeSystem.nodeArray[i].nodeLoadArray[j].load_angle;
+          let P = nodeSystem.nodeArray[i].nodeLoadArray[j].load;
+
+          let c = cos(angle);
+          let s = sin(angle);
+
+        this.matrix_Temp_B[2 * i][0] -= P * c;
+        this.matrix_Temp_B[2 * i + 1][0] += P * s;
+
+        }
+      }
+    }
+
+    //** TestLoad
+
+    return this.matrix_Temp_B;
+  }
+
   //** Elements and supports
   BuildStiffnessMatrixGlobal() {
     this.size = 2 * nodeSystem.nodeArray.length;
     this.matrix_Temp = this.ZeroMatrix(this.size, this.size);
 
     //** Elements
+    // noprotect
     for (let e = 0; e < elementSystem.elementArray.length; e++) {
       let startNode_ID = elementSystem.elementArray[e].startNode.ID;
       let endNode_ID = elementSystem.elementArray[e].endNode.ID;
@@ -169,6 +214,7 @@ class Matrix {
     }
 
     //** Supports
+    // noprotect
     for (let i = 0; i < nodeSystem.nodeArray.length; i++) {
       let supports = nodeSystem.nodeArray[i].nodeSupportArray.length;
 
@@ -185,6 +231,7 @@ class Matrix {
         this.matrix_Temp[2 * i + 1][2 * i] += C * c * s;
         this.matrix_Temp[2 * i + 1][2 * i + 1] += C * s * s;
       } else if (supports == 2) {
+        // noprotect
         for (let j = 0; j < 2; j++) {
           let angle = nodeSystem.nodeArray[i].nodeSupportArray[j].C_angle;
           let C = nodeSystem.nodeArray[i].nodeSupportArray[j].C;
@@ -212,6 +259,7 @@ class Matrix {
     for (let row = 0; row < this.size; row++) {
       this.matrix_A_Changed[row] = [];
       this.matrix_A[row] = [];
+      // noprotect
       for (let col = 0; col < this.size; col++) {
         this.matrix_A_Changed[row][col] = matrix_A[row][col];
         this.matrix_A[row][col] = matrix_A[row][col];
@@ -223,6 +271,7 @@ class Matrix {
     for (let row = 0; row < this.size; row++) {
       this.matrix_B_Changed[row] = [];
       this.matrix_B[row] = [];
+      // noprotect
       for (let col = 0; col < 1; col++) {
         this.matrix_B_Changed[row][col] = matrix_B[row][col];
         this.matrix_B[row][col] = matrix_B[row][col];
@@ -233,6 +282,7 @@ class Matrix {
     // noprotect
     for (let row = 0; row < this.size; row++) {
       this.matrix_U[row] = [];
+      // noprotect
       for (let col = 0; col < this.size; col++) {
         this.matrix_U[row][col] = 0;
       }
@@ -242,22 +292,23 @@ class Matrix {
     // noprotect
     for (let row = 0; row < this.size; row++) {
       this.matrix_x[row] = [];
+      // noprotect
       for (let col = 0; col < 1; col++) {
         this.matrix_x[row][col] = 0;
       }
     }
   }
-
   ForwardElimination() {
     //** indsæt '// noprotect' før løkke med matrice beregninger p5.js v2
     //console.log("MatrixSolve Line 168 - Forward start, size =", this.size);
     // noprotect
     for (let k = 0; k < this.size; k++) {
       //RowOperations Start
-      //console.log("k =", k);
+      // noprotect
       for (let row = 1 + k; row < this.size; row++) {
         let factor =
           this.matrix_A_Changed[row][k] / this.matrix_A_Changed[k][k]; //diagonal element
+        // noprotect
         for (let col = 0; col < this.size; col++) {
           this.matrix_A_Changed[row][col] -=
             factor * this.matrix_A_Changed[k][col];
@@ -272,13 +323,13 @@ class Matrix {
     //**Copy matrix_A_manipulated into matrix_U (upperMatrix)
     // noprotect
     for (let row = 0; row < this.size; row++) {
+      // noprotect
       for (let col = 0; col < this.size; col++) {
         this.matrix_U[row][col] = this.matrix_A_Changed[row][col];
       }
     }
     //console.log("Forward end");
   }
-
   BackwardSubstitution() {
     //** Reset matrix_x (if size is reduced)
     this.matrix_x = this.ZeroMatrix(this.size, 1)
@@ -292,7 +343,7 @@ class Matrix {
     let sum = 0;
     // noprotect
     for (let row = this.size - 2; row >= 0; row--) {
-      //console.log("Backward row =", row);
+      // noprotect
       for (let col = this.size - 1; col >= k; col--) {
         sum += this.matrix_U[row][col] * this.matrix_x[col][0];
       }
@@ -311,6 +362,7 @@ class Matrix {
     // noprotect
     for (let row = 0; row < rowsTotal; row++) {
       matrix[row] = [];
+      // noprotect
       for (let col = 0; col < colsTotal; col++) {
         matrix[row][col] = 0;
       }

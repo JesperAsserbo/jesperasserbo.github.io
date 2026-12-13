@@ -5,6 +5,8 @@ class SupportSystem {
 
   }
 
+
+
   /*
   DataUpdate() {
     for (let i = 0; i < this.supportArray.length; i++) {

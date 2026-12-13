@@ -59,6 +59,7 @@ class Button {
 */
 
   SwitchFunction(pos, otherButton) {
+    // noprotect
     for (let i = 0, length = otherButton.length; i < length; i++) {
       if (
         this.MouseOverlaps(pos) &&
@@ -180,17 +181,17 @@ class Button {
     line(
       this.pos1.x + 2.5,
       this.pos1.y - this.buttonHeight + 2.5,
-      this.pos1.x + 1 * buttonWidth - 2.5,
+      this.pos1.x + this.buttonWidth - 2.5,
       this.pos1.y - this.buttonHeight + 2.5
     );
     line(
-      this.pos1.x + 1 * buttonWidth - 2.5,
+      this.pos1.x + this.buttonWidth - 2.5,
       this.pos1.y - this.buttonHeight + 2.5,
-      this.pos1.x + 1 * buttonWidth - 2.5,
+      this.pos1.x + this.buttonWidth - 2.5,
       this.pos1.y - 2.5
     );
     line(
-      this.pos1.x + 1 * buttonWidth - 2.5,
+      this.pos1.x + this.buttonWidth - 2.5,
       this.pos1.y - 2.5,
       this.pos1.x + 2.5,
       this.pos1.y - 2.5
@@ -230,6 +231,7 @@ class Button {
       let spiral = [];
       spiral.push(posStart);
 
+    // noprotect
       for (let i = 0; i < 20; i++) {
         angle -= PI / 8;
         r += 0.5;
@@ -243,7 +245,7 @@ class Button {
 
       strokeWeight(2);
       
-   
+       // noprotect
       for (let i = 1; i < spiral.length - 1; i++) {
         line(spiral[i].x, spiral[i].y, spiral[i + 1].x, spiral[i + 1].y);
       }

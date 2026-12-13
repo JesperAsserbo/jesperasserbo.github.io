@@ -8,6 +8,18 @@ class Node {
 
     //** Supports
     this.nodeSupportArray = [];
+    this.supportExist = false;
+
+    //** loads
+    this.nodeLoadArray = [];
+    this.loadExist = false;
+
+    //** testLoad
+    this.testLoadExist = false;
+
+    //** StutAndTie Array with struts
+    this.struts = [];
+    
   }
 
   DisplayTempNode() {
@@ -29,7 +41,6 @@ class Node {
 
   OverlapNodeSupportFixpoint(pos) {
     //** Called fron changeSystem.DeleteSupport
-
     for (let i = 0; i < this.nodeSupportArray.length; i++) {
       let distTofixPointSupport = dist(
         pos.x,
@@ -38,11 +49,30 @@ class Node {
         this.nodeSupportArray[i].fixPointSupport.y
       );
       if (distTofixPointSupport < 20) {
-        //console.log("Node " + this.ID + " * support number * " + i)
+ 
+        //** Highligth
+        //** HighLigth when overlap
+        this.HighLigthFixPointSupport(i);
+        return [true, this.ID, i];
+      }
+    }
+    return [false, 0, 0];    
+  }
+  OverlapNodeLoadFixpoint(pos) {
+    //** Called fron changeSystem.DeleteSupport
+    // noprotect
+    for (let i = 0; i < this.nodeLoadArray.length; i++) {
+      let distTofixPointLoad = dist(
+        pos.x,
+        pos.y,
+        this.nodeLoadArray[i].fixPointLoad.x,
+        this.nodeLoadArray[i].fixPointLoad.y
+      );
+      if (distTofixPointLoad < 20) {
 
         //** Highligth
         //** HighLigth when overlap
-        this.HighLigthFixPoint(i);
+        this.HighLigthFixPointLoad(i);
         return [true, this.ID, i];
       }
     }
@@ -50,7 +80,7 @@ class Node {
   }
 
   //** called from this.OverlapNodeSupportFixpoint(pos)
-  HighLigthFixPoint(supportNumber) {
+  HighLigthFixPointSupport(supportNumber) {
     push();
     noStroke();
     fill(100, 100, 100, 100);
@@ -58,6 +88,20 @@ class Node {
     circle(
       this.nodeSupportArray[supportNumber].fixPointSupport.x,
       this.nodeSupportArray[supportNumber].fixPointSupport.y,
+      20
+    );
+    pop();
+  }
+
+  //** called from this.OverlapNodeLoadFixpoint(pos)
+  HighLigthFixPointLoad(loadNumber) {
+    push();
+    noStroke();
+    fill(100, 100, 100, 100);
+    if (mouseIsPressed) fill(0, 255, 0, 100);
+    circle(
+      this.nodeLoadArray[loadNumber].fixPointLoad.x,
+      this.nodeLoadArray[loadNumber].fixPointLoad.y,
       20
     );
     pop();
@@ -73,7 +117,6 @@ class Node {
 
     pop();
   }
-
   HighLigthNodeDelete() {
     push();
     noStroke();
@@ -82,7 +125,17 @@ class Node {
     circle(this.pos.x, this.pos.y, 30);
     pop();
   }
+  HighLigthNodeAddLoad() {
+    if (this.nodeLoadArray.length == 2) return;
 
+    push();
+    noStroke();
+    fill(0, 255, 0, 100);
+
+    circle(this.pos.x, this.pos.y, 30);
+
+    pop();
+  }
   HighLigthNodeAddSupport() {
     if (this.nodeSupportArray.length == 2) return;
 
@@ -97,6 +150,7 @@ class Node {
 
   DisplayNodeSupport() {
     push();
+    // noprotect
     for (let i = 0; i < this.nodeSupportArray.length; i++) {
       this.nodeSupportArray[i].Update(this.pos);
       this.nodeSupportArray[i].Display();
@@ -105,14 +159,35 @@ class Node {
     }
     pop();
   }
+  DisplayNodeLoad(){
+       push();
+    // noprotect
+    for (let i = 0; i < this.nodeLoadArray.length; i++) {
+      this.nodeLoadArray[i].Update(this.pos);
 
+
+      //** dont display if testLoad
+      if(!this.testLoadExist) {this.nodeLoadArray[i].Display();
+      this.nodeLoadArray[i].DisplayFixpoint();}
+      //text(this.ID, this.pos.x, this.pos.y - 30);
+    }
+    pop();
+  }
   DisplaySupportReaction() {  
   push();
+    // noprotect
     for (let i = 0; i < this.nodeSupportArray.length; i++) {
+      //console.log("node line 179 ******* " + i)
       this.nodeSupportArray[i].DisplayReaction();
     }
     pop();
   }
-
-  AdjustNodeSupport() {}
+  DisplayLoadValue() {  
+  push();
+    // noprotect
+    for (let i = 0; i < this.nodeLoadArray.length; i++) {
+      this.nodeLoadArray[i].DisplayLoadValue();
+    }
+    pop();
+  }
 }
