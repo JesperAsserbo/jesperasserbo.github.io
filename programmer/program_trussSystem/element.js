@@ -78,7 +78,7 @@ class Element {
       "", //** textPro =
       "", //** textMid =
       "", //** textPre =
-      10, //** startValue =
+      E/1000, //** startValue =
       0.1, //** minValue =
       999 //** maxValue =
     );
@@ -101,7 +101,7 @@ class Element {
       "", //** textPro =
       "", //** textMid =
       "", //** textPre =
-      1, //** startValue =
+      A/1000, //** startValue =
       0.01, //** minValue =
       999 //** maxValue =
     );
